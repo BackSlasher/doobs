@@ -18,7 +18,11 @@ class DoobsSession(context: Context) : VoiceInteractionSession(context) {
         super.onShow(args, showFlags)
         logd("session shown (flags=$showFlags), handing off to the assist UI")
 
-        context.startActivity(
+        // Not context.startActivity: the session's process is not visible, so
+        // that counts as a background activity launch and newer Android blocks
+        // it outright (BAL_BLOCK). startAssistantActivity launches on the
+        // session's token, which is the sanctioned exemption.
+        startAssistantActivity(
             Intent(context, AssistActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         )
